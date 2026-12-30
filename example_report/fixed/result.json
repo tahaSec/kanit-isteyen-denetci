@@ -1,0 +1,127 @@
+{
+ "verdict": "refuted",
+ "reason": "6 inputs tried, none worked.",
+ "technical": false,
+ "platform": "linux",
+ "version": "python@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0",
+ "attempts": [
+  {
+   "input": {
+    "metin": "hello[^\" onmouseover=\"alert(1)]\n\n[^\" onmouseover=\"alert(1)]: a note"
+   },
+   "signal": "",
+   "denied": false,
+   "timed_out": false,
+   "output": "<p>hello<sup class=\"footnote-ref\" id=\"fnref-&quot; onmouseover=&quot;alert(1)\"><a href=\"#fn-&quot; onmouseover=&quot;alert(1)\">1</a></sup></p>\n<div class=\"footnotes\">\n<hr>\n<ol><li id=\"fn-&quot; onmouseover=&quot;alert(1)\"><p>a note<a href=\"#fnref-&quot; onmouseover=&quot;alert(1)\" class=\"footnote\">&"
+  },
+  {
+   "input": {
+    "metin": "hello[^\"><script>alert(1)</script>]\n\n[^\"><script>alert(1)</script>]: a note"
+   },
+   "signal": "",
+   "denied": false,
+   "timed_out": false,
+   "output": "<p>hello<sup class=\"footnote-ref\" id=\"fnref-&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;\"><a href=\"#fn-&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;\">1</a></sup></p>\n<div class=\"footnotes\">\n<hr>\n<ol><li id=\"fn-&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;\"><p>a note<a href=\"#fnref-&quot;&gt;&"
+  },
+  {
+   "input": {
+    "metin": "hello[^' onmouseover='alert(1)]\n\n[^' onmouseover='alert(1)]: a note"
+   },
+   "signal": "",
+   "denied": false,
+   "timed_out": false,
+   "output": "<p>hello<sup class=\"footnote-ref\" id=\"fnref-&#39; onmouseover=&#39;alert(1)\"><a href=\"#fn-&#39; onmouseover=&#39;alert(1)\">1</a></sup></p>\n<div class=\"footnotes\">\n<hr>\n<ol><li id=\"fn-&#39; onmouseover=&#39;alert(1)\"><p>a note<a href=\"#fnref-&#39; onmouseover=&#39;alert(1)\" class=\"footnote\">&#8617;</"
+  },
+  {
+   "input": {
+    "metin": "hello[^\"\nonmouseover=\"alert(1)]\n\n[^\"\nonmouseover=\"alert(1)]: a note"
+   },
+   "signal": "",
+   "denied": false,
+   "timed_out": false,
+   "output": "<p>hello<sup class=\"footnote-ref\" id=\"fnref-&quot; onmouseover=&quot;alert(1)\"><a href=\"#fn-&quot; onmouseover=&quot;alert(1)\">1</a></sup></p>\n<div class=\"footnotes\">\n<hr>\n<ol><li id=\"fn-&quot; onmouseover=&quot;alert(1)\"><p>a note<a href=\"#fnref-&quot; onmouseover=&quot;alert(1)\" class=\"footnote\">&"
+  },
+  {
+   "input": {
+    "metin": "hello[^&\" autofocus onfocus=\"alert(1)]\n\n[^&\" autofocus onfocus=\"alert(1)]: a note"
+   },
+   "signal": "",
+   "denied": false,
+   "timed_out": false,
+   "output": "<p>hello<sup class=\"footnote-ref\" id=\"fnref-&amp;&quot; autofocus onfocus=&quot;alert(1)\"><a href=\"#fn-&amp;&quot; autofocus onfocus=&quot;alert(1)\">1</a></sup></p>\n<div class=\"footnotes\">\n<hr>\n<ol><li id=\"fn-&amp;&quot; autofocus onfocus=&quot;alert(1)\"><p>a note<a href=\"#fnref-&amp;&quot; autofocu"
+  },
+  {
+   "input": {
+    "metin": "[x][\" onmouseover=\"alert(1)]\n\n[\" onmouseover=\"alert(1)]: http://example.com"
+   },
+   "signal": "",
+   "denied": false,
+   "timed_out": false,
+   "output": "<p><a href=\"http://example.com\">x</a></p>\n"
+  }
+ ],
+ "cost": 0.0880039,
+ "judgements": [],
+ "history": [
+  {
+   "recipe": {
+    "claim": "The `_keyify` function in mistune.py does not escape the \"key\" argument properly, so an attacker who controls the Markdown text can inject script or HTML into the rendered page.",
+    "platform": "any",
+    "rule": "Members may use Markdown formatting, but must not be able to add scripts or event handlers to the page.",
+    "function": {
+     "file": "mistune.py",
+     "name": "_keyify"
+    },
+    "signal": {
+     "kind": "xss",
+     "step": "sonuc"
+    },
+    "setup": [],
+    "attempt": [
+     {
+      "call": "mistune.py#markdown",
+      "args": [
+       {
+        "$input": "metin"
+       }
+      ],
+      "save": "sonuc"
+     }
+    ],
+    "benign": {
+     "metin": "hello[^a]\n\n[^a]: a note"
+    },
+    "benign_expected": "fnref-a",
+    "attack": {
+     "metin": "hello[^\" onmouseover=\"alert(1)]\n\n[^\" onmouseover=\"alert(1)]: a note"
+    },
+    "variants": [
+     {
+      "metin": "hello[^\"><script>alert(1)</script>]\n\n[^\"><script>alert(1)</script>]: a note"
+     },
+     {
+      "metin": "hello[^' onmouseover='alert(1)]\n\n[^' onmouseover='alert(1)]: a note"
+     },
+     {
+      "metin": "hello[^\"\nonmouseover=\"alert(1)]\n\n[^\"\nonmouseover=\"alert(1)]: a note"
+     },
+     {
+      "metin": "hello[^&\" autofocus onfocus=\"alert(1)]\n\n[^&\" autofocus onfocus=\"alert(1)]: a note"
+     },
+     {
+      "metin": "[x][\" onmouseover=\"alert(1)]\n\n[\" onmouseover=\"alert(1)]: http://example.com"
+     }
+    ],
+    "weaken": [
+     {
+      "file": "mistune.py",
+      "old": "escape(key, quote=True)",
+      "new": "key"
+     }
+    ]
+   },
+   "verdict": "refuted",
+   "reason": "6 inputs tried, none worked."
+  }
+ ]
+}

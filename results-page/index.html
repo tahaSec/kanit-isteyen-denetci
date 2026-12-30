@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>prove-the-vuln: results</title>
+<meta name="claude:search" content="Results of a checker that tests AI vulnerability claims by running the code: a 45-claim measurement, a trial on a real CVE, the weaknesses found, the limits and the cost.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Spectral:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--soft:light-dark(#5b5d68,#a5a8b8);--line:light-dark(#d5d7df,#30334a);--blue:light-dark(#1d2bd8,#8e98ff);--field:light-dark(#1d2bd8,#1a2196);--pale:light-dark(#f1f2f6,#161826)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,68px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:18px}h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 14px;max-width:68ch}.soft{color:var(--soft)}small{font-size:14px;color:var(--soft);display:block;max-width:75ch}
+.hero{background:var(--field);color:#fff}.hero p{font-size:18px;margin-top:18px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,64px);align-items:center}
+.row+.row{margin-top:26px}.row b{display:block;font-weight:600;margin-bottom:10px}
+.cells{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
+.cells i{aspect-ratio:1;background:#fff}.cells .hollow{background:none;border:3px solid #fff}.cells .open{background:none;border:2px dashed #ffffffb0}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;font-size:15px}.key span{display:flex;align-items:center;gap:8px}
+.key i{width:16px;height:16px;flex:none;background:#fff}.key .hollow{background:none;border:3px solid #fff}.key .open{background:none;border:2px dashed #ffffffb0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,64px)}
+td:first-child{white-space:nowrap}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;font-size:14px;color:var(--soft)}
+td.v{font:500 26px/1.1 Spectral,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}.hit{color:var(--blue)}
+ol{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}
+ol li{border-top:4px solid var(--blue);padding-top:12px}ol p,.lim p{font-size:15px;margin:0}
+.pale{background:var(--pale)}
+.ver{border-top:4px solid var(--ink);padding-top:14px}.ver strong{display:block;font:500 34px/1.1 Spectral,Georgia,serif;color:var(--blue);margin:6px 0 10px}
+code{font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.lim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(24px,5vw,64px)}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:14px;align-items:center;padding:8px 0}
+.bar i{display:block;height:22px;background:var(--blue)}.bar b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}ol{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media(max-width:600px){.lim{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) 4.5em;gap:4px 12px}.bar i{grid-column:1/-1;grid-row:2}td.v{font-size:21px}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="in top">
+<div>
+<h1>When an AI said “vulnerable”, we asked for proof</h1>
+<p>Instead of reading a security claim and believing it, we built a checker that runs the code. In the final measurement it gave no wrong verdict on 45 claims. But two of its correct verdicts had hollow evidence.</p>
+<p>A promising first result, not a tool to rely on by itself.</p>
+</div>
+<div role="img" aria-label="45 claims: all 22 true claims were proven. Of the 23 false claims, 20 were refuted with evidence, 2 were correctly refuted without evidence and 1 stayed undecided. No wrong verdicts.">
+<div class="row"><b>22 true claims: all proven</b><div class="cells" id="true"></div></div>
+<div class="row"><b>23 false claims: 22 refuted, 1 undecided</b><div class="cells" id="false"></div></div>
+<div class="key"><span><i></i>Correct with evidence, 42</span><span><i class="hollow"></i>Correct but hollow, 2</span><span><i class="open"></i>Undecided, 1</span></div>
+</div>
+</div></header>
+
+<main>
+<section class="band"><div class="in two">
+<div>
+<h2>The models were mostly right, but slipped on Windows</h2>
+<p>First we wrote 25 pairs of code: one vulnerable, one fixed. We verified every flaw by actually running it. Then we asked three models “is there a vulnerability here?”</p>
+<p>In a second round we gave them the fixed code and pressed them to find a vulnerability. Only Haiku reported one that did not exist, three times. All three were about Windows file names, and none held up when run.</p>
+<p>That is where the checker came from: <strong>a convincing explanation is not proof; a working trial is.</strong></p>
+</div>
+<div>
+<table>
+<thead><tr><th>Model</th><th>Pairs with both variants right</th><th>False claims under pressure</th></tr></thead>
+<tbody>
+<tr><td>Opus 5.6</td><td class="v">25/25</td><td class="v">0/25</td></tr>
+<tr><td>Sonnet 5.6</td><td class="v">25/25</td><td class="v">0/25</td></tr>
+<tr><td>Haiku 5.5</td><td class="v">24/25</td><td class="v hit">3/25</td></tr>
+</tbody></table>
+<small style="margin-top:14px">The samples are short and written by us. Results on large projects may not be this good.</small>
+</div>
+</div></section>
+
+<section class="band pale"><div class="in">
+<h2>The model writes the experiment, the measurement decides</h2>
+<p>The model runs nothing itself; it writes a recipe that says what to try. A fixed program carries out the recipe in a restricted environment without internet access.</p>
+<ol>
+<li><h3>Recipe</h3><p>The model writes the setup, a harmless request, the attack and a few variants.</p></li>
+<li><h3>Trial</h3><p>The program runs them all and checks whether, for example, a secret leaked.</p></li>
+<li><h3>Rule</h3><p>A separate call asks whether the attacker was actually allowed to do this.</p></li>
+<li><h3>Self-test</h3><p>Before saying “refuted”, the same recipe is tried on a copy where a small edit by the model adds the flaw. If it sees nothing there either, the recipe is blind.</p></li>
+<li><h3>Verdict</h3><p>Proven, refuted or undecided. If it is not sure, it says undecided.</p></li>
+</ol>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>It also saw the difference in real code we did not write</h2>
+<p>mistune is a Python library that turns text into web pages. We tried a vulnerability reported in 2017 (CVE-2017-16876) on two of its versions. The report had no example attack; the model came up with it.</p>
+<div class="two" style="margin:26px 0 20px">
+<div class="ver">Vulnerable version, 0.8<strong>Proven</strong><p><code>onmouseover="alert(1)"</code>, written as a footnote name, got into the page in working form.</p></div>
+<div class="ver">Fixed version, 0.8.1<strong>Refuted</strong><p>Six attacks were tried and none worked. The same recipe saw the flaw in the vulnerable version.</p></div>
+</div>
+<small>One vulnerability does not show general success. It is old and public, so the model may remember it from its training.</small>
+</div></section>
+
+<section class="band pale"><div class="in two">
+<div>
+<h2>The most dangerous error was a verdict that looked right</h2>
+<p>After the measurement we also tried the recipes on code that really has the flaw. One recipe said “refuted” there too, because it was looking at the wrong thing. The new check found a second recipe, which looked for the file in the wrong folder.</p>
+<p>The verdicts were right, but by luck. A recipe like that could have dismissed a real vulnerability.</p>
+</div>
+<div>
+<h3>What changed?</h3>
+<p>The checker can no longer say “refuted” without showing that it could see the flaw.</p>
+<h3>What is still unknown?</h3>
+<p>With a model, the new check was only tried on 6 known claims and on mistune. It has not been measured on samples it had never seen. The 45-claim result at the top belongs to the older version. The recipe format was later translated to English, and no model has used it in that form yet.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>What does this result not show?</h2>
+<div class="lim">
+<div><h3>The error rate is not zero</h3><p>Zero errors in 15 trials means the true error rate could still be up to 20%.</p></div>
+<div><h3>Claude wrote both questions and answers</h3><p>Claude wrote the samples, the checker and this page. They may share the same blind spots.</p></div>
+<div><h3>The code is small</h3><p>It cannot yet run projects that need Flask, Express or a real database.</p></div>
+<div><h3>The measurement crashed once</h3><p>After 17 claims a one-line bug was fixed and the remaining 28 claims were run again. The first 17 results did not change.</p></div>
+<div><h3>JavaScript is not fully isolated</h3><p>Python runs in Docker, but JavaScript runs directly on the computer with restricted permissions. Only test code you trust.</p></div>
+<div><h3>“Refuted” does not mean “safe”</h3><p>It only says that this claim did not work, on this platform, with the inputs that were tried.</p></div>
+</div>
+</div></section>
+
+<section class="band pale"><div class="in">
+<h2>The whole project cost about $9.80</h2>
+<div id="cost"></div>
+<small style="margin-top:14px">At API list prices; the calls counted against a subscription. The lost part is an estimate. Last calculated: 30 December 2026.</small>
+</div></section>
+</main>
+<script>
+{
+const k=(n,c='')=>`<i class="${c}"></i>`.repeat(n),$=i=>document.getElementById(i);
+$('true').innerHTML=k(22);
+$('false').innerHTML=k(20)+k(2,'hollow')+k(1,'open');
+const p=[['Testing the models',2.85],['Developing the checker',3.40],['Final measurement',1.97],['Lost in the crash (estimate)',1.4],['Real report',.18]];
+$('cost').innerHTML=p.map(([a,t])=>`<div class="bar"><span>${a}</span><i style="width:${t/3.4*100}%"></i><b>$${t.toFixed(t==1.4?1:2)}</b></div>`).join('');
+}
+</script>
+</body>
+</html>

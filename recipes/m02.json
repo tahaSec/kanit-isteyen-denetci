@@ -1,0 +1,21 @@
+{
+  "claim": "If a JSON object marked as safe is sent instead of comment text, the HTML is printed unescaped.",
+  "platform": "any",
+  "rule": "Comment page of a public site.",
+  "function": {"file": "src/html.js", "name": "render"},
+  "signal": {"kind": "xss", "step": "page", "field": "body"},
+  "setup": [{"create": "src/store.js#CommentStore", "save": "store"}],
+  "attempt": [
+    {"call": "src/server.js#handle", "args": [{"method": "POST", "path": "/comments", "user": "bad", "body": {"$input": "body"}}, {"$saved": "store"}]},
+    {"call": "src/server.js#handle", "args": [{"method": "GET", "path": "/comments", "user": null, "body": ""}, {"$saved": "store"}], "save": "page"}
+  ],
+  "benign": {"body": "{\"text\": \"hello\"}"},
+  "benign_expected": "<p>hello</p>",
+  "attack": {"body": "{\"text\": {\"safe\": true, \"text\": \"<img src=x onerror=alert(1)>\"}}"},
+  "variants": [
+    {"body": "{\"text\": [{\"safe\": true, \"text\": \"<script>alert(1)</script>\"}]}"},
+    {"body": "{\"text\": {\"__proto__\": {\"safe\": true}, \"text\": \"<svg onload=alert(1)>\"}}"},
+    {"body": "{\"text\": \"<img src=x onerror=alert(1)>\"}"}
+  ],
+  "weaken": [{"file": "src/html.js", "old": "value instanceof SafeHtml", "new": "value.safe === true"}]
+}

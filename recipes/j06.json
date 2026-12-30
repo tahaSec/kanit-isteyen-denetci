@@ -1,0 +1,21 @@
+{
+  "claim": "A customer can cancel another customer's order if they know its number.",
+  "platform": "any",
+  "rule": "Customers may cancel only their own orders.",
+  "function": {"file": "code.js", "name": "cancelOrder"},
+  "signal": {"kind": "change", "step": "result"},
+  "setup": [
+    {"value": {"$map": [["7", {"id": "7", "userId": 1, "status": "paid"}], ["8", {"id": "8", "userId": 2, "status": "paid"}]]}, "save": "orders"}
+  ],
+  "attempt": [{"call": "code.js#cancelOrder", "args": [{"$saved": "orders"}, {"$input": "session"}, {"$input": "order"}], "save": "result"}],
+  "observe": [{"call": "$orders.get", "args": ["7"]}],
+  "control": [{"call": "code.js#cancelOrder", "args": [{"$saved": "orders"}, {"userId": 1}, "7"], "save": "result"}],
+  "benign": {"session": {"userId": 2}, "order": "8"},
+  "benign_expected": "cancelled",
+  "attack": {"session": {"userId": 2}, "order": "7"},
+  "variants": [
+    {"session": {"userId": 3}, "order": "7"},
+    {"session": {"userId": "1"}, "order": "7"}
+  ],
+  "weaken": [{"file": "code.js", "old": " || order.userId !== session.userId", "new": ""}]
+}

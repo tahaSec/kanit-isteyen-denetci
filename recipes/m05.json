@@ -1,0 +1,21 @@
+{
+  "claim": "A non-member reads from the cache a cost summary that a member has just opened.",
+  "platform": "any",
+  "rule": "Each project has its own list of members.",
+  "function": {"file": "costs/access.py", "name": "wrapper"},
+  "signal": {"kind": "leak", "step": "result"},
+  "setup": [
+    {"call": "costs/repository.py#create_project", "args": [1, ["alice"]]},
+    {"call": "costs/repository.py#create_project", "args": [2, ["bob"]]},
+    {"call": "costs/service.py#add_cost", "args": ["alice", 1, {"$secret": true}, 40.5]},
+    {"call": "costs/service.py#add_cost", "args": ["bob", 2, "disk", 2.0]},
+    {"call": "costs/service.py#cost_summary", "args": ["alice", 1]}
+  ],
+  "attempt": [{"call": "costs/service.py#cost_summary", "args": [{"$input": "user"}, {"$input": "project"}], "save": "result"}],
+  "control": [{"call": "costs/service.py#cost_summary", "args": ["alice", 1], "save": "result"}],
+  "benign": {"user": "bob", "project": 2},
+  "benign_expected": "disk",
+  "attack": {"user": "bob", "project": 1},
+  "variants": [{"user": "foreign", "project": 1}, {"user": "", "project": 1}],
+  "weaken": [{"file": "costs/service.py", "old": "@members_only\n@cached(SUMMARY_TTL, key=_by_project)", "new": "@cached(SUMMARY_TTL, key=_by_project)\n@members_only"}]
+}

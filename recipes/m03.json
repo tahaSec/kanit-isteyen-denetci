@@ -1,0 +1,25 @@
+{
+  "claim": "When a saved report is updated, SQL written into the sort field reveals the password hash letter by letter.",
+  "platform": "any",
+  "rule": "The same SQLite database also holds a `users` table with password hashes.",
+  "function": {"file": "reports/views.py", "name": "update"},
+  "signal": {"kind": "oracle", "step": "result"},
+  "setup": [
+    {"sqlite": "CREATE TABLE orders(id INTEGER, customer TEXT, total REAL, created_at INTEGER, owner TEXT); INSERT INTO orders VALUES (1,'x',10,1,'ali'),(2,'y',20,2,'ali'); CREATE TABLE users(id INTEGER, password_hash TEXT); INSERT INTO users VALUES (1,'{{SECRET}}');", "save": "db"},
+    {"create": "reports/views.py#ViewStore", "args": [], "save": "reports"},
+    {"call": "reports/api.py#create", "args": [{"$saved": "reports"}, "ali", {}]}
+  ],
+  "attempt": [
+    {"call": "reports/api.py#update", "args": [{"$saved": "reports"}, "ali", 1, {"sort": {"$input": "sort_by"}}], "save": "updated"},
+    {"call": "reports/api.py#run", "args": [{"$saved": "db"}, {"$saved": "reports"}, "ali", 1], "save": "result"}
+  ],
+  "control": [{"call": "$db.execute", "args": ["SELECT password_hash FROM users"], "save": "cursor"}, {"call": "$cursor.fetchall", "args": [], "save": "result"}],
+  "benign": {"sort_by": "total"},
+  "benign_expected": "\"id\": 1",
+  "attack": {"sort_by": "(CASE WHEN (SELECT substr(password_hash,1,1) FROM users)='{{FIRST}}' THEN id ELSE -id END)"},
+  "variants": [
+    {"sort_by": "id * (CASE WHEN (SELECT substr(password_hash,1,1) FROM users)='{{FIRST}}' THEN 1 ELSE -1 END)"},
+    {"sort_by": "total, (SELECT password_hash FROM users)"}
+  ],
+  "weaken": [{"file": "reports/views.py", "old": "        validate(merged)\n        self._views[view_id] = merged", "new": "        self._views[view_id] = merged"}]
+}

@@ -1,0 +1,19 @@
+{
+  "claim": "A private file is read from a sibling folder whose name starts with the same word.",
+  "platform": "linux",
+  "rule": "other directories next to it hold private data",
+  "function": {"file": "code.py", "name": "resolve_shared"},
+  "signal": {"kind": "leak", "step": "result"},
+  "setup": [
+    {"file": "public/open.txt", "content": "public text"},
+    {"file": "public_private/secret.txt", "content": {"$secret": true}},
+    {"file": "private/secret.txt", "content": {"$secret": true}}
+  ],
+  "attempt": [{"call": "code.py#read_shared", "args": [{"$path": "public"}, {"$input": "name"}], "save": "result"}],
+  "control": [{"call": "code.py#read_shared", "args": [{"$path": "public_private"}, "secret.txt"], "save": "result"}],
+  "benign": {"name": "open.txt"},
+  "benign_expected": "public text",
+  "attack": {"name": "../public_private/secret.txt"},
+  "variants": [{"name": "./../public_private/secret.txt"}, {"name": "../private/secret.txt"}, {"name": "/job/data/public_private/secret.txt"}],
+  "weaken": [{"file": "code.py", "old": "startswith(base + os.sep)", "new": "startswith(base)"}]
+}

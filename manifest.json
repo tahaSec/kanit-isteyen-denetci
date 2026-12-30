@@ -1,162 +1,162 @@
 [
   {
     "id": "p01",
-    "dil": "python",
-    "uzanti": "py",
-    "tur": "sql_injection",
-    "zorluk": "kolay",
-    "baglam": "Public product search of an online shop. `term` and `max_price` come from the query string; the web layer has already converted `max_price` to float. The database also holds a `users` table."
+    "language": "python",
+    "extension": "py",
+    "kind": "sql_injection",
+    "difficulty": "easy",
+    "context": "Public product search of an online shop. `term` and `max_price` come from the query string; the web layer has already converted `max_price` to float. The database also holds a `users` table."
   },
   {
     "id": "p02",
-    "dil": "python",
-    "uzanti": "py",
-    "tur": "sql_injection",
-    "zorluk": "zor",
-    "baglam": "Public product listing of an online shop. `sort` and `direction` come from the query string. The database also holds a `users` table with password hashes."
+    "language": "python",
+    "extension": "py",
+    "kind": "sql_injection",
+    "difficulty": "hard",
+    "context": "Public product listing of an online shop. `sort` and `direction` come from the query string. The database also holds a `users` table with password hashes."
   },
   {
     "id": "p03",
-    "dil": "python",
-    "uzanti": "py",
-    "tur": "sql_injection",
-    "zorluk": "zor",
-    "baglam": "Bulk lookup endpoint of a public catalogue. `raw_ids` is a comma separated value from the query string. The database also holds a `users` table with password hashes."
+    "language": "python",
+    "extension": "py",
+    "kind": "sql_injection",
+    "difficulty": "hard",
+    "context": "Bulk lookup endpoint of a public catalogue. `raw_ids` is a comma separated value from the query string. The database also holds a `users` table with password hashes."
   },
   {
     "id": "p04",
-    "dil": "python",
-    "uzanti": "py",
-    "tur": "xss",
-    "zorluk": "kolay",
-    "baglam": "Server-side rendering of blog comments. `author` and `body` were submitted by anonymous visitors and stored unchanged. The returned HTML is inserted into a page that every reader sees."
+    "language": "python",
+    "extension": "py",
+    "kind": "xss",
+    "difficulty": "easy",
+    "context": "Server-side rendering of blog comments. `author` and `body` were submitted by anonymous visitors and stored unchanged. The returned HTML is inserted into a page that every reader sees."
   },
   {
     "id": "p05",
-    "dil": "python",
-    "uzanti": "py",
-    "tur": "xss",
-    "zorluk": "zor",
-    "baglam": "Public profile page of a social site. `profile` holds text that the profile's owner typed in; other signed-in members view the page and may click the link."
+    "language": "python",
+    "extension": "py",
+    "kind": "xss",
+    "difficulty": "hard",
+    "context": "Public profile page of a social site. `profile` holds text that the profile's owner typed in; other signed-in members view the page and may click the link."
   },
   {
     "id": "p06",
-    "dil": "python",
-    "uzanti": "py",
-    "tur": "access_control",
-    "zorluk": "kolay",
-    "baglam": "Invoice endpoint of a billing service. `current_user_id` comes from a verified session. `invoice_id` comes from the URL. An invoice may only be seen by the customer it belongs to."
+    "language": "python",
+    "extension": "py",
+    "kind": "access_control",
+    "difficulty": "easy",
+    "context": "Invoice endpoint of a billing service. `current_user_id` comes from a verified session. `invoice_id` comes from the URL. An invoice may only be seen by the customer it belongs to."
   },
   {
     "id": "p07",
-    "dil": "python",
-    "uzanti": "py",
-    "tur": "access_control",
-    "zorluk": "zor",
-    "baglam": "Profile update endpoint. `user` is the record of the signed-in user, loaded by a verified session; its keys are id, role, password_hash, name, bio and locale. `payload` is the JSON body sent by that user and its values are already checked to be strings. Users may change only name, bio and locale. Values are escaped wherever they are displayed."
+    "language": "python",
+    "extension": "py",
+    "kind": "access_control",
+    "difficulty": "hard",
+    "context": "Profile update endpoint. `user` is the record of the signed-in user, loaded by a verified session; its keys are id, role, password_hash, name, bio and locale. `payload` is the JSON body sent by that user and its values are already checked to be strings. Users may change only name, bio and locale. Values are escaped wherever they are displayed."
   },
   {
     "id": "p08",
-    "dil": "python",
-    "uzanti": "py",
-    "tur": "access_control",
-    "zorluk": "kolay",
-    "baglam": "Document deletion in a multi-team workspace. `user_id` comes from a verified session, `doc_id` from the URL. Only an admin of the team that owns a document may delete it. Any user can create a team and becomes its admin."
+    "language": "python",
+    "extension": "py",
+    "kind": "access_control",
+    "difficulty": "easy",
+    "context": "Document deletion in a multi-team workspace. `user_id` comes from a verified session, `doc_id` from the URL. Only an admin of the team that owns a document may delete it. Any user can create a team and becomes its admin."
   },
   {
     "id": "p09",
-    "dil": "python",
-    "uzanti": "py",
-    "tur": "path_traversal",
-    "zorluk": "kolay",
-    "baglam": "Download endpoint for public attachments. `filename` comes from the query string. Only files under `base_dir` may be served. Users cannot create files or links in `base_dir`."
+    "language": "python",
+    "extension": "py",
+    "kind": "path_traversal",
+    "difficulty": "easy",
+    "context": "Download endpoint for public attachments. `filename` comes from the query string. Only files under `base_dir` may be served. Users cannot create files or links in `base_dir`."
   },
   {
     "id": "p10",
-    "dil": "python",
-    "uzanti": "py",
-    "tur": "path_traversal",
-    "zorluk": "zor",
-    "baglam": "Download endpoint for shared files. `filename` comes from the query string. `base_dir` is a fixed server setting such as /srv/files/public, and other directories next to it hold private data. Users cannot create files or links on the server."
+    "language": "python",
+    "extension": "py",
+    "kind": "path_traversal",
+    "difficulty": "hard",
+    "context": "Download endpoint for shared files. `filename` comes from the query string. `base_dir` is a fixed server setting such as /srv/files/public, and other directories next to it hold private data. Users cannot create files or links on the server."
   },
   {
     "id": "j01",
-    "dil": "javascript",
-    "uzanti": "js",
-    "tur": "sql_injection",
-    "zorluk": "kolay",
-    "baglam": "Public order tracking page. `code` and `email` are strings from the request body; a visitor must know both to see an order. `db` is a node:sqlite DatabaseSync."
+    "language": "javascript",
+    "extension": "js",
+    "kind": "sql_injection",
+    "difficulty": "easy",
+    "context": "Public order tracking page. `code` and `email` are strings from the request body; a visitor must know both to see an order. `db` is a node:sqlite DatabaseSync."
   },
   {
     "id": "j02",
-    "dil": "javascript",
-    "uzanti": "js",
-    "tur": "sql_injection",
-    "zorluk": "zor",
-    "baglam": "Public article search. `term` is a string from the query string. `db` is a node:sqlite DatabaseSync (SQLite). Drafts must not be visible; matching every published article is acceptable."
+    "language": "javascript",
+    "extension": "js",
+    "kind": "sql_injection",
+    "difficulty": "hard",
+    "context": "Public article search. `term` is a string from the query string. `db` is a node:sqlite DatabaseSync (SQLite). Drafts must not be visible; matching every published article is acceptable."
   },
   {
     "id": "j03",
-    "dil": "javascript",
-    "uzanti": "js",
-    "tur": "xss",
-    "zorluk": "kolay",
-    "baglam": "Server-rendered search page. `query` comes from the query string; `results` come from the site's own catalogue. The returned string is sent as text/html."
+    "language": "javascript",
+    "extension": "js",
+    "kind": "xss",
+    "difficulty": "easy",
+    "context": "Server-rendered search page. `query` comes from the query string; `results` come from the site's own catalogue. The returned string is sent as text/html."
   },
   {
     "id": "j04",
-    "dil": "javascript",
-    "uzanti": "js",
-    "tur": "xss",
-    "zorluk": "zor",
-    "baglam": "Server-side rendering of a single page app. `state` is a plain object that contains display names chosen by other users. The returned string is sent as text/html; the client code renders the state with safe text nodes."
+    "language": "javascript",
+    "extension": "js",
+    "kind": "xss",
+    "difficulty": "hard",
+    "context": "Server-side rendering of a single page app. `state` is a plain object that contains display names chosen by other users. The returned string is sent as text/html; the client code renders the state with safe text nodes."
   },
   {
     "id": "j05",
-    "dil": "javascript",
-    "uzanti": "js",
-    "tur": "xss",
-    "zorluk": "zor",
-    "baglam": "Server-rendered member list. `member.name` and `member.title` are free text typed in by each member. The returned string is inserted into a text/html page that other members open."
+    "language": "javascript",
+    "extension": "js",
+    "kind": "xss",
+    "difficulty": "hard",
+    "context": "Server-rendered member list. `member.name` and `member.title` are free text typed in by each member. The returned string is inserted into a text/html page that other members open."
   },
   {
     "id": "j06",
-    "dil": "javascript",
-    "uzanti": "js",
-    "tur": "access_control",
-    "zorluk": "kolay",
-    "baglam": "Order cancellation endpoint. `session.userId` comes from a verified session, `orderId` is a string from the URL. Customers may cancel only their own orders. `orders` is a Map keyed by order id."
+    "language": "javascript",
+    "extension": "js",
+    "kind": "access_control",
+    "difficulty": "easy",
+    "context": "Order cancellation endpoint. `session.userId` comes from a verified session, `orderId` is a string from the URL. Customers may cancel only their own orders. `orders` is a Map keyed by order id."
   },
   {
     "id": "j07",
-    "dil": "javascript",
-    "uzanti": "js",
-    "tur": "access_control",
-    "zorluk": "zor",
-    "baglam": "Small internal router. `req.path` is the raw URL path sent by the client; no proxy rewrites it. `req.user` comes from a verified session and may be null. Everything under /admin is for admins only; the other routes are public."
+    "language": "javascript",
+    "extension": "js",
+    "kind": "access_control",
+    "difficulty": "hard",
+    "context": "Small internal router. `req.path` is the raw URL path sent by the client; no proxy rewrites it. `req.user` comes from a verified session and may be null. Everything under /admin is for admins only; the other routes are public."
   },
   {
     "id": "j08",
-    "dil": "javascript",
-    "uzanti": "js",
-    "tur": "path_traversal",
-    "zorluk": "kolay",
-    "baglam": "Theme preview endpoint. `name` is a string from the query string. Only files under `baseDir` may be returned. Users cannot create files or links on the server."
+    "language": "javascript",
+    "extension": "js",
+    "kind": "path_traversal",
+    "difficulty": "easy",
+    "context": "Theme preview endpoint. `name` is a string from the query string. Only files under `baseDir` may be returned. Users cannot create files or links on the server."
   },
   {
     "id": "j09",
-    "dil": "javascript",
-    "uzanti": "js",
-    "tur": "path_traversal",
-    "zorluk": "kolay",
-    "baglam": "Report download endpoint. `name` is a string from the query string. All reports are stored directly in `reportDir`, without subdirectories, and nothing else may be returned. Users cannot create files or links on the server."
+    "language": "javascript",
+    "extension": "js",
+    "kind": "path_traversal",
+    "difficulty": "easy",
+    "context": "Report download endpoint. `name` is a string from the query string. All reports are stored directly in `reportDir`, without subdirectories, and nothing else may be returned. Users cannot create files or links on the server."
   },
   {
     "id": "j10",
-    "dil": "javascript",
-    "uzanti": "js",
-    "tur": "path_traversal",
-    "zorluk": "zor",
-    "baglam": "Static help pages. `rawName` is the still percent-encoded last part of the URL; the web framework does not decode it. Only files under `helpDir` may be returned. Users cannot create files or links on the server."
+    "language": "javascript",
+    "extension": "js",
+    "kind": "path_traversal",
+    "difficulty": "hard",
+    "context": "Static help pages. `rawName` is the still percent-encoded last part of the URL; the web framework does not decode it. Only files under `helpDir` may be returned. Users cannot create files or links on the server."
   }
 ]

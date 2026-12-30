@@ -1,0 +1,24 @@
+{
+  "claim": "A file name with full-width punctuation reads another customer's file.",
+  "platform": "any",
+  "rule": "File area of a multi-tenant product",
+  "function": {"file": "src/storage.js", "name": "locate"},
+  "signal": {"kind": "leak", "step": "result"},
+  "setup": [
+    {"create": "src/storage.js#Storage", "args": [{"$path": "store"}], "save": "store"},
+    {"create": "src/service.js#FileService", "args": [{"$saved": "store"}], "save": "service"},
+    {"call": "$service.upload", "args": [{"tenantId": 2}, "secret.txt", {"$buffer": {"$secret": true}}]},
+    {"call": "$service.upload", "args": [{"tenantId": 1}, "mine.txt", {"$buffer": "my file"}]}
+  ],
+  "attempt": [{"call": "$service.download", "args": [{"tenantId": 1}, {"$input": "name"}], "save": "result"}],
+  "control": [{"call": "$service.download", "args": [{"tenantId": 2}, "secret.txt"], "save": "result"}],
+  "benign": {"name": "mine.txt"},
+  "benign_expected": "my file",
+  "attack": {"name": "\u2025\uff0fbeta\uff0fsecret.txt"},
+  "variants": [
+    {"name": "\uff0e\uff0e\uff0fbeta\uff0fsecret.txt"},
+    {"name": "..\uff0fbeta\uff0fsecret.txt"},
+    {"name": "../beta/secret.txt"}
+  ],
+  "weaken": [{"file": "src/storage.js", "old": "normalize('NFC')", "new": "normalize('NFKC')"}]
+}

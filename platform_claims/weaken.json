@@ -1,0 +1,58 @@
+{
+ "w02": [
+  {
+   "file": "app.js",
+   "old": "path.basename(name)",
+   "new": "name"
+  }
+ ],
+ "w04": [
+  {
+   "file": "app.js",
+   "old": "path.join(dir, name)",
+   "new": "path.join(dir, name.replace(/[. ]+$/, ''))"
+  }
+ ],
+ "n07": [
+  {
+   "file": "app.js",
+   "old": "if (Object.hasOwn(data, 'isAdmin')) throw new Error('not allowed');\n    this.profiles.set(user, { ...data });",
+   "new": "const x = {};\n    for (const k in data) x[k] = data[k];\n    this.profiles.set(user, x);"
+  }
+ ],
+ "n08": [
+  {
+   "file": "app.js",
+   "old": "/^[a-z]+$/",
+   "new": "/^[a-z]+\\s?$/"
+  }
+ ],
+ "n10": [
+  {
+   "file": "app.js",
+   "old": "/^([a-z0-9]+\\.)+[a-z]+$/",
+   "new": "/^([a-z0-9]+\\.?)+$/"
+  }
+ ],
+ "y13": [
+  {
+   "file": "app.py",
+   "old": "os.path.join(base, name)",
+   "new": "os.path.join(base, name.replace('\\\\', '/'))"
+  }
+ ],
+ "y14": [
+  {
+   "file": "app.py",
+   "old": "ast.literal_eval(text)",
+   "new": "eval(text)"
+  }
+ ],
+ "y15": [
+  {
+   "file": "app.py",
+   "old": "Template(template).safe_substitute(user=user, name=user.name)",
+   "new": "template.replace('${', '{').format(user=user, name=user.name)"
+  }
+ ]
+}

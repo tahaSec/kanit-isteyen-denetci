@@ -1,8 +1,8 @@
 __pycache__/
 *.pyc
 
-# Kendi raporların ve kodların: asla paylaşılmaz
-gercek*/
+# Your own reports and code: never share these
+my-report*/
 
-# Başkasının kodu: ornek_rapor/indir.py ile indirilir
-ornek_rapor/*/kod/
+# Someone else's code: downloaded with example_report/download.py
+example_report/*/code/
