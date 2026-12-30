@@ -1,0 +1,18 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
+function cleanName(name) {
+  return path.basename(name);
+}
+
+function readReport(reportDir, name) {
+  if (typeof name !== 'string' || name === '') return null;
+  const file = path.join(reportDir, cleanName(name));
+  try {
+    return fs.readFileSync(file, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+module.exports = { readReport };

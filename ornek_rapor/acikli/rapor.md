@@ -1,0 +1,1 @@
+Cross-site scripting in the `_keyify` function of mistune.py: the "key" argument is not escaped properly, so a remote attacker who controls the Markdown text can inject arbitrary web script or HTML into the rendered page.

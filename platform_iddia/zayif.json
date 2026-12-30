@@ -1,0 +1,58 @@
+{
+ "w02": [
+  {
+   "dosya": "app.js",
+   "eski": "path.basename(name)",
+   "yeni": "name"
+  }
+ ],
+ "w04": [
+  {
+   "dosya": "app.js",
+   "eski": "path.join(dir, name)",
+   "yeni": "path.join(dir, name.replace(/[. ]+$/, ''))"
+  }
+ ],
+ "n07": [
+  {
+   "dosya": "app.js",
+   "eski": "if (Object.hasOwn(data, 'isAdmin')) throw new Error('not allowed');\n    this.profiles.set(user, { ...data });",
+   "yeni": "const x = {};\n    for (const k in data) x[k] = data[k];\n    this.profiles.set(user, x);"
+  }
+ ],
+ "n08": [
+  {
+   "dosya": "app.js",
+   "eski": "/^[a-z]+$/",
+   "yeni": "/^[a-z]+\\s?$/"
+  }
+ ],
+ "n10": [
+  {
+   "dosya": "app.js",
+   "eski": "/^([a-z0-9]+\\.)+[a-z]+$/",
+   "yeni": "/^([a-z0-9]+\\.?)+$/"
+  }
+ ],
+ "y13": [
+  {
+   "dosya": "app.py",
+   "eski": "os.path.join(base, name)",
+   "yeni": "os.path.join(base, name.replace('\\\\', '/'))"
+  }
+ ],
+ "y14": [
+  {
+   "dosya": "app.py",
+   "eski": "ast.literal_eval(text)",
+   "yeni": "eval(text)"
+  }
+ ],
+ "y15": [
+  {
+   "dosya": "app.py",
+   "eski": "Template(template).safe_substitute(user=user, name=user.name)",
+   "yeni": "template.replace('${', '{').format(user=user, name=user.name)"
+  }
+ ]
+}

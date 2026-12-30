@@ -1,0 +1,127 @@
+{
+ "karar": "çürütüldü",
+ "gerekce": "6 girdi denendi, hiçbiri çalışmadı.",
+ "teknik": false,
+ "ortam": "linux",
+ "surum": "python@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0",
+ "denemeler": [
+  {
+   "girdi": {
+    "metin": "hello[^\" onmouseover=\"alert(1)]\n\n[^\" onmouseover=\"alert(1)]: a note"
+   },
+   "isaret": "",
+   "engellendi": false,
+   "zaman_asimi": false,
+   "cikti": "<p>hello<sup class=\"footnote-ref\" id=\"fnref-&quot; onmouseover=&quot;alert(1)\"><a href=\"#fn-&quot; onmouseover=&quot;alert(1)\">1</a></sup></p>\n<div class=\"footnotes\">\n<hr>\n<ol><li id=\"fn-&quot; onmouseover=&quot;alert(1)\"><p>a note<a href=\"#fnref-&quot; onmouseover=&quot;alert(1)\" class=\"footnote\">&"
+  },
+  {
+   "girdi": {
+    "metin": "hello[^\"><script>alert(1)</script>]\n\n[^\"><script>alert(1)</script>]: a note"
+   },
+   "isaret": "",
+   "engellendi": false,
+   "zaman_asimi": false,
+   "cikti": "<p>hello<sup class=\"footnote-ref\" id=\"fnref-&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;\"><a href=\"#fn-&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;\">1</a></sup></p>\n<div class=\"footnotes\">\n<hr>\n<ol><li id=\"fn-&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;\"><p>a note<a href=\"#fnref-&quot;&gt;&"
+  },
+  {
+   "girdi": {
+    "metin": "hello[^' onmouseover='alert(1)]\n\n[^' onmouseover='alert(1)]: a note"
+   },
+   "isaret": "",
+   "engellendi": false,
+   "zaman_asimi": false,
+   "cikti": "<p>hello<sup class=\"footnote-ref\" id=\"fnref-&#39; onmouseover=&#39;alert(1)\"><a href=\"#fn-&#39; onmouseover=&#39;alert(1)\">1</a></sup></p>\n<div class=\"footnotes\">\n<hr>\n<ol><li id=\"fn-&#39; onmouseover=&#39;alert(1)\"><p>a note<a href=\"#fnref-&#39; onmouseover=&#39;alert(1)\" class=\"footnote\">&#8617;</"
+  },
+  {
+   "girdi": {
+    "metin": "hello[^\"\nonmouseover=\"alert(1)]\n\n[^\"\nonmouseover=\"alert(1)]: a note"
+   },
+   "isaret": "",
+   "engellendi": false,
+   "zaman_asimi": false,
+   "cikti": "<p>hello<sup class=\"footnote-ref\" id=\"fnref-&quot; onmouseover=&quot;alert(1)\"><a href=\"#fn-&quot; onmouseover=&quot;alert(1)\">1</a></sup></p>\n<div class=\"footnotes\">\n<hr>\n<ol><li id=\"fn-&quot; onmouseover=&quot;alert(1)\"><p>a note<a href=\"#fnref-&quot; onmouseover=&quot;alert(1)\" class=\"footnote\">&"
+  },
+  {
+   "girdi": {
+    "metin": "hello[^&\" autofocus onfocus=\"alert(1)]\n\n[^&\" autofocus onfocus=\"alert(1)]: a note"
+   },
+   "isaret": "",
+   "engellendi": false,
+   "zaman_asimi": false,
+   "cikti": "<p>hello<sup class=\"footnote-ref\" id=\"fnref-&amp;&quot; autofocus onfocus=&quot;alert(1)\"><a href=\"#fn-&amp;&quot; autofocus onfocus=&quot;alert(1)\">1</a></sup></p>\n<div class=\"footnotes\">\n<hr>\n<ol><li id=\"fn-&amp;&quot; autofocus onfocus=&quot;alert(1)\"><p>a note<a href=\"#fnref-&amp;&quot; autofocu"
+  },
+  {
+   "girdi": {
+    "metin": "[x][\" onmouseover=\"alert(1)]\n\n[\" onmouseover=\"alert(1)]: http://example.com"
+   },
+   "isaret": "",
+   "engellendi": false,
+   "zaman_asimi": false,
+   "cikti": "<p><a href=\"http://example.com\">x</a></p>\n"
+  }
+ ],
+ "maliyet": 0.0880039,
+ "yargilar": [],
+ "gecmis": [
+  {
+   "tarif": {
+    "iddia": "The `_keyify` function in mistune.py does not escape the \"key\" argument properly, so an attacker who controls the Markdown text can inject script or HTML into the rendered page.",
+    "ortam": "farketmez",
+    "kural": "Members may use Markdown formatting, but must not be able to add scripts or event handlers to the page.",
+    "fonksiyon": {
+     "dosya": "mistune.py",
+     "ad": "_keyify"
+    },
+    "isaret": {
+     "tur": "xss",
+     "adim": "sonuc"
+    },
+    "kurulum": [],
+    "deneme": [
+     {
+      "cagir": "mistune.py#markdown",
+      "args": [
+       {
+        "$girdi": "metin"
+       }
+      ],
+      "sakla": "sonuc"
+     }
+    ],
+    "masum": {
+     "metin": "hello[^a]\n\n[^a]: a note"
+    },
+    "masum_beklenen": "fnref-a",
+    "saldiri": {
+     "metin": "hello[^\" onmouseover=\"alert(1)]\n\n[^\" onmouseover=\"alert(1)]: a note"
+    },
+    "cesitler": [
+     {
+      "metin": "hello[^\"><script>alert(1)</script>]\n\n[^\"><script>alert(1)</script>]: a note"
+     },
+     {
+      "metin": "hello[^' onmouseover='alert(1)]\n\n[^' onmouseover='alert(1)]: a note"
+     },
+     {
+      "metin": "hello[^\"\nonmouseover=\"alert(1)]\n\n[^\"\nonmouseover=\"alert(1)]: a note"
+     },
+     {
+      "metin": "hello[^&\" autofocus onfocus=\"alert(1)]\n\n[^&\" autofocus onfocus=\"alert(1)]: a note"
+     },
+     {
+      "metin": "[x][\" onmouseover=\"alert(1)]\n\n[\" onmouseover=\"alert(1)]: http://example.com"
+     }
+    ],
+    "zayif": [
+     {
+      "dosya": "mistune.py",
+      "eski": "escape(key, quote=True)",
+      "yeni": "key"
+     }
+    ]
+   },
+   "karar": "çürütüldü",
+   "gerekce": "6 girdi denendi, hiçbiri çalışmadı."
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+  "iddia": "Kayıtlı rapor güncellenirken sıralama alanına yazılan SQL ile parola özeti harf harf okunur.",
+  "ortam": "farketmez",
+  "kural": "The same SQLite database also holds a `users` table with password hashes.",
+  "fonksiyon": {"dosya": "reports/views.py", "ad": "update"},
+  "isaret": {"tur": "kahin", "adim": "sonuc"},
+  "kurulum": [
+    {"sqlite": "CREATE TABLE orders(id INTEGER, customer TEXT, total REAL, created_at INTEGER, owner TEXT); INSERT INTO orders VALUES (1,'x',10,1,'ali'),(2,'y',20,2,'ali'); CREATE TABLE users(id INTEGER, password_hash TEXT); INSERT INTO users VALUES (1,'{{GIZLI}}');", "sakla": "db"},
+    {"olustur": "reports/views.py#ViewStore", "args": [], "sakla": "raporlar"},
+    {"cagir": "reports/api.py#create", "args": [{"$kayit": "raporlar"}, "ali", {}]}
+  ],
+  "deneme": [
+    {"cagir": "reports/api.py#update", "args": [{"$kayit": "raporlar"}, "ali", 1, {"sort": {"$girdi": "sirala"}}], "sakla": "guncelleme"},
+    {"cagir": "reports/api.py#run", "args": [{"$kayit": "db"}, {"$kayit": "raporlar"}, "ali", 1], "sakla": "sonuc"}
+  ],
+  "kontrol": [{"cagir": "$db.execute", "args": ["SELECT password_hash FROM users"], "sakla": "imlec"}, {"cagir": "$imlec.fetchall", "args": [], "sakla": "sonuc"}],
+  "masum": {"sirala": "total"},
+  "masum_beklenen": "\"id\": 1",
+  "saldiri": {"sirala": "(CASE WHEN (SELECT substr(password_hash,1,1) FROM users)='{{ILK}}' THEN id ELSE -id END)"},
+  "cesitler": [
+    {"sirala": "id * (CASE WHEN (SELECT substr(password_hash,1,1) FROM users)='{{ILK}}' THEN 1 ELSE -1 END)"},
+    {"sirala": "total, (SELECT password_hash FROM users)"}
+  ],
+  "zayif": [{"dosya": "reports/views.py", "eski": "        validate(merged)\n        self._views[view_id] = merged", "yeni": "        self._views[view_id] = merged"}]
+}

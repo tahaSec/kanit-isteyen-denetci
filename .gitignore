@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+
+# Kendi raporların ve kodların: asla paylaşılmaz
+gercek*/
+
+# Başkasının kodu: ornek_rapor/indir.py ile indirilir
+ornek_rapor/*/kod/

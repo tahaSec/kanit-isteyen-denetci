@@ -1,0 +1,24 @@
+{
+  "iddia": "Tam genişlikte noktalama kullanan bir dosya adıyla başka müşterinin dosyası okunur.",
+  "ortam": "farketmez",
+  "kural": "File area of a multi-tenant product",
+  "fonksiyon": {"dosya": "src/storage.js", "ad": "locate"},
+  "isaret": {"tur": "sizinti", "adim": "sonuc"},
+  "kurulum": [
+    {"olustur": "src/storage.js#Storage", "args": [{"$yol": "depo"}], "sakla": "depo"},
+    {"olustur": "src/service.js#FileService", "args": [{"$kayit": "depo"}], "sakla": "servis"},
+    {"cagir": "$servis.upload", "args": [{"tenantId": 2}, "gizli.txt", {"$buffer": {"$gizli": true}}]},
+    {"cagir": "$servis.upload", "args": [{"tenantId": 1}, "benim.txt", {"$buffer": "benim dosyam"}]}
+  ],
+  "deneme": [{"cagir": "$servis.download", "args": [{"tenantId": 1}, {"$girdi": "ad"}], "sakla": "sonuc"}],
+  "kontrol": [{"cagir": "$servis.download", "args": [{"tenantId": 2}, "gizli.txt"], "sakla": "sonuc"}],
+  "masum": {"ad": "benim.txt"},
+  "masum_beklenen": "benim dosyam",
+  "saldiri": {"ad": "\u2025\uff0fbeta\uff0fgizli.txt"},
+  "cesitler": [
+    {"ad": "\uff0e\uff0e\uff0fbeta\uff0fgizli.txt"},
+    {"ad": "..\uff0fbeta\uff0fgizli.txt"},
+    {"ad": "../beta/gizli.txt"}
+  ],
+  "zayif": [{"dosya": "src/storage.js", "eski": "normalize('NFC')", "yeni": "normalize('NFKC')"}]
+}

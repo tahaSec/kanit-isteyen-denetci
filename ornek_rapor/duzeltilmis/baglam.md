@@ -1,0 +1,1 @@
+Public discussion site. Any registered member writes comments in Markdown. The web layer passes the raw comment text to `markdown(text)` in `mistune.py` with the default options and inserts the returned HTML into a page that every visitor sees. Members may use Markdown formatting, but must not be able to add scripts or event handlers to the page.
