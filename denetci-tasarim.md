@@ -130,6 +130,19 @@ Rapor ve kod güvenilmez metindir. Tarifi yazan modelin hiçbir aracı yoktur, b
 - m03 yeni yönergeyle yeniden denendi: 2/2 doğru, 0,54 dolar. İki tarif de `api.py` üzerinden gitti. Düzeltilmiş halde ilk `zayif` değişikliğinde içe aktarma satırı eksikti; öz sınama bunu yakaladı, ikinci tarif düzeldi. Son tarif gerçek açıklı kodda da açığı gördü.
 - Kararsız yargıdan sonra düzelttirme yalnızca sahte modelle sınandı; bu denemede gerekmedi.
 
+### Güvenlik incelemesi (30 Aralık 2026)
+
+Aracın kendi kodu, denenen kod kötü niyetliymiş gibi incelendi. Bulunanlar ve yapılanlar:
+
+- Asıl SQLite sınıfına kalıtım zincirinden ulaşılıp geçici klasör dışındaki veritabanları okunup yazılabiliyordu. Asıl sınıf artık hiçbir nesneden ulaşılabilir değil.
+- Node izinleri `process.kill` ve süreç önceliğini kapsamıyor; denenen kod başka programları kapatabiliyordu. Bunlar ve inspector kapatıldı.
+- `zayif` denetimi, sözcük parçalanarak aşılabiliyordu. Artık değişen dosyanın bütününe bakılıyor.
+- `kod/` içindeki klasör bağlantısı dışarıdaki dosyaları da topluyordu. Artık atlanıyor.
+- Çıktı ve disk sınırsızdı. Çıktı 5 milyon karakterde, JavaScript'in yazdığı dosyalar yaklaşık 200 MB'ta durduruluyor.
+- **Kapanmayan:** Denenen kod ölçümle aynı süreçte çalışıyor; bilerek aldatmaya çalışan kod sonucu taklit edebilir. En kolay yolu kapatıldı, tamamı kapatılamaz.
+
+Düzeltmelerden sonra kayıtlı tarifler modelsiz yeniden denendi: çiftler 57/60, geliştirme 68/68, platform 14/15, yanlış karar 0. İnceleme de Claude tarafından yapıldı; bağımsız değildir.
+
 ## Nasıl ölçeriz?
 
 Elimizdeki çiftler burada işe yarıyor: **açıklı kod için yazılmış doğru bir iddiayı düzeltilmiş koda uygularsak, cevabı belli bir yanlış iddia elde ederiz.**

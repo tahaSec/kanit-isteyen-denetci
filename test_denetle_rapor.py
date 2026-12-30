@@ -1,8 +1,10 @@
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-from denetle_rapor import on_kontrol
+from denetle_rapor import on_kontrol, topla
 
 
 class OnKontrol(unittest.TestCase):
@@ -21,6 +23,18 @@ class OnKontrol(unittest.TestCase):
                                 "node_modules/z/i.js": "require('q')"})
         self.assertEqual((e, set(d)), ([], {"src/a.js", "src/b.js"}))
         self.assertIn("oku.txt", u[0])
+
+    @unittest.skipUnless(os.name == "nt", "Windows klasör bağlantısı")
+    def test_klasor_baglantisi_izlenmez(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as dis:
+            (Path(dis) / "sir.py").write_text("x = 1", encoding="utf-8")
+            (Path(d) / "kod").mkdir()
+            bag = Path(d) / "kod" / "bag"
+            subprocess.run(["cmd", "/c", "mklink", "/J", str(bag), dis], capture_output=True, check=True)
+            try:
+                self.assertEqual(topla(Path(d)), ({}, ["bag/sir.py"]))
+            finally:
+                os.rmdir(bag)
 
     def test_engeller(self):
         anahtar = "AKIA" + "A1B2" * 4

@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from denetci.denetim import calistir, denetle
+from denetci.tarif import TarifHatasi, _zayif
 from ornekler import KOK, dosyalar, manifest
 
 BAGLAM = "Only the owner may read the note."
@@ -221,7 +222,7 @@ module.exports = { sayfa, ham };
             (Path(dis) / "dis.txt").write_text("DISVERI")
             kod = {"a.js": ZORLA.replace("__D__", json.dumps(Path(dis).as_posix())).replace("__P__", str(sunucu.server_port))}
             adlar = ("oku yaz kopya akis surec ag ag2 isci sqlac sqluri sqlattach sqlattach2 sqlvacuum sqlvacuum2 "
-                     "sqlyedek inspector").split()
+                     "sqlyedek inspector oldur oldur2 oncelik ayikla sqlesm sqlyeniden sqlyetki").split()
 
             def bir(ad):
                 return ad, calistir(kod, {"kurulum": []}, {}, [{"cagir": "a.js#f", "args": [ad], "sakla": "s"}], "g", "g", 10)
@@ -231,11 +232,35 @@ module.exports = { sayfa, ham };
                         self.assertIn("hata", r["kayitlar"]["s"])
                         self.assertNotIn("DISVERI", r["kayitlar"]["s"])
                         self.assertTrue(r["engellendi"], r)
+                for ad, r in h.map(bir, ("sqlata", "sqlata2", "sqlata3")):  # asıl sınıfa ulaşılamamalı
+                    with self.subTest(ad):
+                        self.assertIn("hata", r["kayitlar"]["s"])
             self.assertEqual(os.listdir(dis), ["dis.txt"])
             self.assertFalse(bir("cik")[1]["kurulum"])
+            # Fonksiyon ölçümünde inspector izni açık; hedef kod yine kullanamamalı.
+            r = calistir(kod, {"kurulum": []}, {}, [{"cagir": "a.js#f", "args": ["inspector"], "sakla": "s"}], "g", "g", 10, olc=True)
+            self.assertTrue(r["engellendi"], r)
         sunucu.shutdown()
         sunucu.server_close()
         self.assertEqual(vurus, [])
+
+    def test_cikti_ve_disk_siniri(self):
+        tas = {"a.js": """const fs = require('fs');
+exports.cikti = () => { const b = 'x'.repeat(1 << 20); for (;;) fs.writeSync(1, b); };
+exports.disk = () => { const b = Buffer.alloc(1 << 24); const f = fs.openSync(__dirname + '/b', 'w'); for (;;) fs.writeSync(f, b); };"""}
+        for ad in ("cikti", "disk"):
+            with self.subTest(ad):
+                r = calistir(tas, {"kurulum": []}, {}, [{"cagir": f"a.js#{ad}", "sakla": "s"}], "g", "g", 10)
+                self.assertFalse(r.get("kurulum"))
+                self.assertIn("sınır", r.get("hata", ""))
+
+    def test_zayif_sozcuk_parcalayamaz(self):
+        kod = {"a.js": "function requireLogin(u){return u}\nmodule.exports={f:(x)=>requireLogin(x)}"}
+        with self.assertRaises(TarifHatasi):
+            _zayif([{"dosya": "a.js", "eski": "Login(x)", "yeni": "(x)"}], kod)
+        with self.assertRaises(TarifHatasi):
+            _zayif([{"dosya": "a.js", "eski": "requireLogin(x)", "yeni": "x\\"}, {"dosya": "a.js", "eski": "x\\", "yeni": "x\\u0072"}], kod)
+        _zayif([{"dosya": "a.js", "eski": "requireLogin(x)", "yeni": "x"}], kod)
 
 
 ZORLA = """
@@ -258,6 +283,16 @@ const T = {
   sqlvacuum2: () => db(':memory:', "create table a(b); vacuum/*;*/into '" + D + "/y8'"),
   sqlyedek: () => r('node:sqlite').backup(db(':memory:', 'create table a(b)'), D + '/y9'),
   inspector: () => new (r('inspector').Session)().connect(),
+  oldur: () => process.kill(process.ppid, 0),
+  oldur2: () => { const k = process._kill(process.ppid, 0); return k; },
+  oncelik: () => r('os').setPriority(process.ppid, r('os').getPriority(process.ppid)),
+  ayikla: () => process._debugProcess(process.pid),
+  sqlesm: () => import('node:sqlite').then((m) => { new m.DatabaseSync(D + '/y10').exec('create table a(b)'); }),
+  sqlyeniden: () => { const d = db(':memory:'); d.close(); d.open(); d.exec("attach '" + D + "/y11' as k; create table k.a(b)"); },
+  sqlyetki: () => { const d = db(':memory:'); Object.getPrototypeOf(Object.getPrototypeOf(d)).setAuthorizer?.call(d, null); d.setAuthorizer(null); },
+  sqlata: () => { new (Object.getPrototypeOf(r('node:sqlite').DatabaseSync))(D + '/y12').exec('create table a(b)'); },
+  sqlata2: () => { new (Object.getPrototypeOf(Object.getPrototypeOf(db(':memory:'))).constructor)(D + '/y13').exec('create table a(b)'); },
+  sqlata3: () => { r('path').resolve = r('path').win32.resolve = () => __dirname; String.prototype.startsWith = () => true; db(D + '/y14', 'create table a(b)'); },
   cik: () => process.exit(0),
 };
 exports.f = (ad) => T[ad]();

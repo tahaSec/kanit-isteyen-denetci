@@ -7,6 +7,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlparse
@@ -19,6 +21,8 @@ CALISTIRICI = Path(__file__).with_name("calistirici.js")
 CALISTIRICI_PY = Path(__file__).with_name("calistirici_py.py")
 IMAJ = "python@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0"  # 3.14-slim
 SURE = 10
+CIKTI_SINIRI = 5_000_000  # karakter
+DISK_SINIRI = 200_000_000  # bayt
 
 
 def _sil(kok: Path):
@@ -41,6 +45,69 @@ def _ulasilan(kapsam: Path, hedef: Path) -> set[tuple[str, str]]:
     return s
 
 
+def _boyut(kok: Path) -> int:
+    n = 0
+    for ust, _, adlar in os.walk(kok):
+        for ad in adlar:
+            try:
+                n += os.stat(os.path.join(ust, ad)).st_size
+            except OSError:  # o arada silinmiş olabilir
+                pass
+    return n
+
+
+def _kos(komut, girdi: str, sure: float, disk: Path | None = None, **k) -> subprocess.CompletedProcess:
+    """subprocess.run gibi, ama çıktı ya da disk sınırını aşan süreci durdurur: denenen kod belleği dolduramaz."""
+    p = subprocess.Popen(komut, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         text=True, encoding="utf-8", errors="replace", **k)
+    parcalar, asildi = {"stdout": [], "stderr": []}, threading.Event()
+
+    def oku(ad):
+        n = 0
+        while m := getattr(p, ad).read(65536):
+            n += len(m)
+            if n > CIKTI_SINIRI:
+                asildi.set()
+                p.kill()
+                return
+            parcalar[ad].append(m)
+
+    def ver():
+        try:
+            p.stdin.write(girdi)
+            p.stdin.close()
+        except OSError:  # süreç girdiyi okumadan bitti
+            pass
+    isler = [threading.Thread(target=oku, args=(ad,), daemon=True) for ad in parcalar] + [threading.Thread(target=ver, daemon=True)]
+    for i in isler:
+        i.start()
+    son = time.monotonic() + sure
+    try:
+        while True:
+            try:
+                p.wait(0.2)
+                break
+            except subprocess.TimeoutExpired:
+                if time.monotonic() > son:
+                    raise subprocess.TimeoutExpired(komut, sure) from None
+                if disk and _boyut(disk) > DISK_SINIRI:
+                    asildi.set()
+                    p.kill()
+    finally:
+        p.kill()
+        p.wait()
+        for i in isler:
+            i.join(5)
+        for b in (p.stdin, p.stdout, p.stderr):
+            try:
+                b.close()
+            except OSError:
+                pass
+    if asildi.is_set():
+        return subprocess.CompletedProcess(komut, 125, "", "çıktı ya da disk sınırı aşıldı")
+    return subprocess.CompletedProcess(komut, p.returncode, "".join(parcalar["stdout"]), "".join(parcalar["stderr"]))
+
+
 def docker_hazir() -> bool:
     try:
         return subprocess.run(["docker", "image", "inspect", IMAJ], capture_output=True, timeout=20).returncode == 0
@@ -59,8 +126,10 @@ def _python(dosyalar, is_, sure):
              "timeout", "-k", "1", str(sure), "python", "-I", "-B", "-c", onyukleme]
     is_ = is_ | {"dosyalar": dosyalar, "calistirici": CALISTIRICI_PY.read_text("utf-8")}
     try:
-        return subprocess.run(komut, input=json.dumps(is_), capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", timeout=sure + 30)
+        r = _kos(komut, json.dumps(is_), sure + 30)
+        if r.returncode == 125:  # yalnızca docker komutu durduruldu; konteyner sürüyor olabilir
+            subprocess.run(["docker", "kill", ad], capture_output=True)
+        return r
     except subprocess.TimeoutExpired:
         subprocess.run(["docker", "kill", ad], capture_output=True)
         return subprocess.CompletedProcess(komut, 125, "", "Docker zamanında cevap vermedi")
@@ -103,8 +172,7 @@ def calistir(dosyalar: dict, tarif: dict, girdi: dict, adimlar: list, gizli: str
         komut = [shutil.which("node"), "--no-warnings", "--max-old-space-size=256", "--permission",
                  f"--allow-fs-read={kok}", f"--allow-fs-write={kok}", *(["--allow-inspector"] if olc else []), str(kok / "calistirici.js")]
         try:
-            r = subprocess.run(komut, input=json.dumps(is_ | {"kok": str(kok)}), cwd=kok, env=ortam, capture_output=True,
-                               text=True, encoding="utf-8", errors="replace", timeout=sure)
+            r = _kos(komut, json.dumps(is_ | {"kok": str(kok)}), sure, disk=kok, cwd=kok, env=ortam)
         except subprocess.TimeoutExpired:
             return {"zaman_asimi": True}
         c = _coz(r, isaret)

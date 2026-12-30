@@ -7,6 +7,7 @@ Yapay zekâ "bu kodda güvenlik açığı var" dediğinde ona inanmak yerine sal
 > **Uyarı**
 > - `ornekler/` ve `platform_iddia/` içinde **bilerek açık bırakılmış kod** var. Gerçek projede kullanma.
 > - Python kodu internetsiz Docker'da çalışır. **JavaScript doğrudan bilgisayarında**, Node'un izin sınırıyla çalışır; bu tam bir yalıtım değildir. Yalnızca güvendiğin kodu dene.
+> - **Denenen kod kötü niyetliyse karara güvenme.** Ölçümle aynı süreçte çalıştığı için sonucu taklit edebilir.
 > - Yalnızca kendi kodunu ya da izinli olduğun kodu dene. Kod, tarif yazması için modele gönderilir.
 > - Bu bir deney; güvenlik incelemesinin yerini tutmaz. "Çürütüldü", "güvenli" demek değildir.
 

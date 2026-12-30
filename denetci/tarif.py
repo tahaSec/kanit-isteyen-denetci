@@ -1,5 +1,6 @@
 """Deneme tarifinin biçimini denetler. Tarif güvenilmez girdi sayılır."""
 import re
+from collections import Counter
 from pathlib import PurePosixPath
 
 ISARETLER = {"sizinti", "kahin", "degisiklik", "xss", "donma"}
@@ -13,6 +14,8 @@ Object Array String Number JSON Math assign keys values entries parse stringify 
 replace replaceAll trim toLowerCase toUpperCase test match exec push pop map filter some every length normalize NFC NFD NFKC NFKD
 amp lt gt quot""".split())
 HASSAS = {"require", "import", "module", "process", "global", "globalThis", "eval", "Function", "constructor", "prototype", "__proto__"}
+SOZCUK = re.compile(r"[\w$]+")
+KACIS = re.compile(r"\\[0-9xu]")
 AD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
@@ -148,8 +151,11 @@ def _zayif(liste, dosyalar):
         _iste(z["eski"] and kod[z["dosya"]].count(z["eski"]) == 1, f"zayif: eski metin dosyada tam bir kez geçmeli: {z['eski'][:80]!r}")
         _iste(z["eski"] != z["yeni"] and len(z["yeni"]) <= 400, "zayif: yeni metin farklı ve en çok 400 karakter olmalı")
         if not z["dosya"].endswith(".py"):  # Python internetsiz Docker'da çalışır
-            yeni, eski = re.findall(r"[\w$]+", z["yeni"]), re.findall(r"[\w$]+", z["eski"])
-            fazla = sorted({s for s in yeni if s not in bilinen and len(s) > 1 and not s.isdigit()}
-                           | {s for s in HASSAS if yeni.count(s) > eski.count(s)})
-            _iste(not fazla and not re.search(r"\\[0-9xu]", z["yeni"]), f"zayif: JavaScript'te yalnızca koddaki sözcükler kullanılabilir, fazla: {fazla}")
+            # Değişen dosyanın bütününe bakılır: yalnızca yeni metne bakmak, sözcüğü parçalayarak aşılabiliyordu.
+            once = Counter(SOZCUK.findall(kod[z["dosya"]]))
+            sonra_metin = kod[z["dosya"]].replace(z["eski"], z["yeni"])
+            sonra = Counter(SOZCUK.findall(sonra_metin))
+            fazla = sorted({s for s in sonra - once if s in HASSAS or s not in bilinen and len(s) > 1 and not s.isdigit()})
+            kacis = len(KACIS.findall(sonra_metin)) > len(KACIS.findall(kod[z["dosya"]]))
+            _iste(not fazla and not kacis, f"zayif: JavaScript'te yalnızca koddaki sözcükler kullanılabilir, fazla: {fazla}")
         kod[z["dosya"]] = kod[z["dosya"]].replace(z["eski"], z["yeni"])

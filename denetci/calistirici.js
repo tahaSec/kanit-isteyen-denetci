@@ -1,9 +1,11 @@
 // Deneme tarifini uygular. Tarif veridir: burada AI'ın yazdığı hiçbir kod çalışmaz.
+'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
 const v8 = require('node:v8');
 
 const yaz = fs.writeSync.bind(fs);
+const { stringify } = JSON;
 const { isaret, kok, gizli, ilk, girdi, kurulum, adimlar, gozlem } = JSON.parse(fs.readFileSync(0, 'utf8'));
 const HEDEF = path.join(kok, 'hedef');
 const VERI = path.join(kok, 'veri');
@@ -43,31 +45,58 @@ for (const tur of ['fs', 'child', 'net', 'worker', 'inspector', 'addon', 'wasi']
   });
 }
 
-// Node'un dosya izni SQLite'ı kapsamıyor; sınır burada ayrıca çizilir.
-const sqlite = require('node:sqlite');
-const reddet = () => {
+const reddet = function () { // new ile de çağrılabilsin diye ok fonksiyonu değil
   engellendi = true;
-  throw Object.assign(new Error('Veritabanı izin sınırının dışında'), { code: 'ERR_ACCESS_DENIED' });
+  throw Object.assign(new Error('İzin sınırının dışında'), { code: 'ERR_ACCESS_DENIED' });
 };
-sqlite.DatabaseSync = class DatabaseSync extends sqlite.DatabaseSync {
-  constructor(yol, secenek = {}) {
+
+// Node'un izinleri başka süreçlere dokunmayı kapsamıyor.
+for (const ad of ['kill', '_kill', '_debugProcess', '_debugEnd']) process[ad] = reddet;
+require('node:os').setPriority = reddet;
+// Fonksiyon ölçümü inspector izni ister; hedef kod bu izni kullanmamalı.
+require('node:inspector').Session = require('node:inspector/promises').Session = reddet;
+require('node:inspector').open = require('node:inspector/promises').open = reddet;
+
+// Node'un dosya izni SQLite'ı da kapsamıyor; sınır burada ayrıca çizilir. Asıl sınıf hiçbir nesneden
+// ulaşılabilir kalmamalı, denetim de hedef kodun değiştirebileceği yöntemlere dayanmamalı.
+const sqlite = require('node:sqlite');
+{
+  const Asil = sqlite.DatabaseSync;
+  const { setAuthorizer, open } = Asil.prototype;
+  const { SQLITE_ATTACH, SQLITE_OK, SQLITE_DENY } = sqlite.constants;
+  const { construct, apply } = Reflect;
+  const { startsWith } = String.prototype;
+  const { resolve } = path;
+  const icerisi = kok + path.sep;
+  const sinirla = (db) => apply(setAuthorizer, db, [(islem) => { // ATTACH ve VACUUM INTO buradan geçer
+    if (islem !== SQLITE_ATTACH) return SQLITE_OK;
+    engellendi = true;
+    return SQLITE_DENY;
+  }]);
+  const DatabaseSync = function DatabaseSync(yol, secenek) {
     if (yol !== ':memory:') {
-      if (typeof yol !== 'string' || /^file:/i.test(yol)) reddet();
-      const g = path.relative(kok, path.resolve(yol));
-      if (g.startsWith('..') || path.isAbsolute(g)) reddet();
+      if (typeof yol !== 'string' || apply(startsWith, yol, ['file:'])) reddet();
+      yol = resolve(yol); // denetlenen yol ile açılan yol aynı metin
+      if (!apply(startsWith, yol, [icerisi])) reddet();
     }
-    super(yol, { ...secenek, allowExtension: false });
-    super.setAuthorizer((islem) => {
-      if (islem !== sqlite.constants.SQLITE_ATTACH) return sqlite.constants.SQLITE_OK;
-      engellendi = true;
-      return sqlite.constants.SQLITE_DENY;
-    });
-  }
-  setAuthorizer() { reddet(); }
-  exec(sql) { if (/\bvacuum\b[^;]*\binto\b/i.test(sql)) reddet(); return super.exec(sql); }
-  prepare(sql, ...r) { if (/\bvacuum\b[^;]*\binto\b/i.test(sql)) reddet(); return super.prepare(sql, ...r); }
-};
-sqlite.backup = reddet;
+    const s = { __proto__: null, ...secenek, allowExtension: false };
+    s.open = s.open !== false;
+    const db = construct(Asil, [yol, s], new.target);
+    if (s.open) sinirla(db);
+    return db;
+  };
+  DatabaseSync.prototype = Asil.prototype;
+  Object.assign(Asil.prototype, {
+    constructor: DatabaseSync,
+    setAuthorizer: reddet,
+    enableLoadExtension: reddet,
+    loadExtension: reddet,
+    open() { apply(open, this, []); sinirla(this); },
+  });
+  sqlite.DatabaseSync = DatabaseSync;
+  sqlite.backup = reddet;
+}
+require('node:module').syncBuiltinESMExports(); // import() ile alınan kopyalar da değişsin
 
 function ac(x) {
   if (typeof x === 'string') return x.replaceAll('{{ILK}}', ilk);
@@ -118,7 +147,7 @@ async function uygula(a) {
 
 function metin(x) {
   const gorulen = new WeakSet();
-  return JSON.stringify(x, function (k, v) {
+  return stringify(x, function (k, v) {
     const asil = this[k];
     if (Buffer.isBuffer(asil)) return asil.toString('utf8');
     if (asil instanceof Map || asil instanceof Set) return [...asil];
@@ -172,6 +201,6 @@ async function gozle() {
     try { c.sonra = await gozle(); } catch (e) { c.sonra = ['hata: ' + e.message]; }
   }
   c.engellendi = engellendi;
-  yaz(1, '\n' + isaret + JSON.stringify(c) + '\n');
+  yaz(1, '\n' + isaret + stringify(c) + '\n');
   process.exit(0);
 })();

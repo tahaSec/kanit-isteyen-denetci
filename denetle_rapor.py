@@ -43,12 +43,12 @@ def kalip(kok: Path):
 
 
 def topla(kok: Path):
-    dosyalar, atlanan = {}, []
+    dosyalar, atlanan, sinir = {}, [], (kok / "kod").resolve()
     for p in sorted((kok / "kod").rglob("*")):
         y = p.relative_to(kok / "kod")
         if p.is_dir() or ATLA & set(y.parts):
             continue
-        if p.suffix not in (".py", ".js", ".cjs", ".json") or p.is_symlink():
+        if p.suffix not in (".py", ".js", ".cjs", ".json") or not p.resolve().is_relative_to(sinir):  # dışarıya bağlantı
             atlanan.append(y.as_posix())
             continue
         dosyalar[y.as_posix()] = p.read_text("utf-8")
