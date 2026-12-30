@@ -1,75 +1,96 @@
-# prove-the-vuln (Kanıt isteyen denetçi)
+# prove-the-vuln
 
-Yapay zekâ "bu kodda güvenlik açığı var" dediğinde ona inanmak yerine saldırıyı gerçekten deneyen küçük bir araç. Kararı **kanıtlandı**, **çürütüldü** ya da **belirsiz** olur.
+English | [Türkçe](README.tr.md)
 
-*English: a small experiment that checks AI-written vulnerability claims by running them. A model writes a test recipe as data; a fixed runner executes it in a restricted environment and measures the effect. Code comments and docs are in Turkish.*
+When an AI says "this code has a vulnerability", don't take its word for it: run the attack. This small tool tests one claim at a time and answers **proven**, **refuted** or **undecided**.
 
-> **Uyarı**
-> - `ornekler/` ve `platform_iddia/` içinde **bilerek açık bırakılmış kod** var. Gerçek projede kullanma.
-> - Python kodu internetsiz Docker'da çalışır. **JavaScript doğrudan bilgisayarında**, Node'un izin sınırıyla çalışır; bu tam bir yalıtım değildir. Yalnızca güvendiğin kodu dene.
-> - **Denenen kod kötü niyetliyse karara güvenme.** Ölçümle aynı süreçte çalıştığı için sonucu taklit edebilir.
-> - Yalnızca kendi kodunu ya da izinli olduğun kodu dene. Kod, tarif yazması için modele gönderilir.
-> - Bu bir deney; güvenlik incelemesinin yerini tutmaz. "Çürütüldü", "güvenli" demek değildir.
+It does not search for vulnerabilities. It only checks a claim you give it.
 
-## Nasıl çalışır?
+> **Warning**
+> - `ornekler/` and `platform_iddia/` contain **deliberately vulnerable code**. Do not use it in a real project.
+> - Python code runs in Docker without network access. **JavaScript runs directly on your computer** under Node's permission model, which is not full isolation. Only test code you trust.
+> - **If the code under test is malicious, do not trust the verdict.** It runs in the same process as the measurement and can fake the result.
+> - Only test code you own or are authorized to test. The code is sent to the model so that it can write the test recipe.
+> - This is an experiment, not a replacement for a security review. "Refuted" does not mean "safe".
 
-1. Model, iddiayı sınayan bir **tarif** yazar: kurulum, zararsız istek, saldırı ve çeşitleri. Hiçbir şeyi kendisi çalıştırmaz.
-2. Sabit bir program tarifi uygular ve etkiyi ölçer: gizli değer sızdı mı, başkasının verisi değişti mi, sayfaya betik girdi mi?
-3. Saldırı çalıştıysa ayrı bir model çağrısı, saldırganın buna izni olup olmadığını değerlendirir.
-4. Saldırı çalışmadıysa tarif kendini sınar: açık eklenmiş bir kopyada aynı saldırı görünmüyorsa tarif kördür ve "çürütüldü" denmez.
+## Language
 
-Ayrıntılar: [denetci-tasarim.md](denetci-tasarim.md)
+The program's messages, code comments and design notes are in Turkish. These are the words you need:
 
-## Sonuçlar (30 Aralık 2026)
-
-| Ölçüm | Sonuç |
+| Output | Meaning |
 |---|---|
-| Son ölçüm, 45 iddia (denetçinin 4. maddeden **önceki** sürümü) | 44 doğru, 1 belirsiz, 0 yanlış |
-| O 44 karardan kanıtı boş olan | 2 |
-| Gerçek açık: mistune, CVE-2017-16876 | Açıklı sürümde kanıtlandı, düzeltilmişte çürütüldü |
+| `kanıtlandı` | proven: the attack worked and broke the stated rule |
+| `çürütüldü` | refuted: the attack and its variants did not work |
+| `belirsiz` | undecided: there was not enough evidence either way |
+| `ENGEL` | blocker: fix this before running |
+| `UYARI` | warning |
+| `Hazır` | ready: the pre-check passed and nothing has been sent |
 
-Yeni sürüm, geliştirirken görülmemiş bir örnek grubuyla ölçülmedi. 15 denemede sıfır hata, gerçek oranın %20'ye kadar olabileceği anlamına gelir. Tamamı: [sonuclar/son-olcum.md](sonuclar/son-olcum.md)
+## How it works
 
-Örneklerin, denetçinin ve belgelerin neredeyse tamamını bir insanın yönlendirmesiyle Claude yazdı; aynı kör noktaları paylaşıyor olabilirler.
+1. A model writes a **recipe** that tests the claim: setup, a harmless request, the attack and variants of it. The model runs nothing itself.
+2. A fixed program follows the recipe and measures the effect. Did a secret leak? Did someone else's data change? Did a script get into the page?
+3. If the attack worked, a separate model call judges whether the attacker was allowed to do that.
+4. If the attack did not work, the recipe has to test itself. The same attack is run on a copy with the flaw added. If it does not show up there either, the recipe is blind and the tool will not say "refuted".
 
-## Gerekenler
+Details, in Turkish: [denetci-tasarim.md](denetci-tasarim.md)
 
-- Python 3.14 ve Node 26 (denenen sürümler; ek paket gerekmez). Denetçi yalnızca Windows 11'de denendi.
-- Python kodu denemek için Docker ve şu imaj:
+## Results (30 December 2026)
+
+| Measurement | Result |
+|---|---|
+| Final measurement, 45 claims (the version **before** step 4 was added) | 44 correct, 1 undecided, 0 wrong |
+| Of those 44, correct verdicts with hollow evidence | 2 |
+| Real vulnerability: mistune, CVE-2017-16876 | Proven on the vulnerable version, refuted on the fixed one |
+
+The current version has not been measured on samples it had not seen during development. Zero errors in 15 trials still allows a true error rate of up to about 20%. Full results, in Turkish: [sonuclar/son-olcum.md](sonuclar/son-olcum.md)
+
+Claude wrote almost all of the samples, the checker and the documentation, directed by a human. They may share the same blind spots.
+
+## Requirements
+
+- Python 3.14 and Node 26 (the versions tested; no extra packages). The checker has only been tested on Windows 11.
+- To test Python code: Docker and this image:
 
 ```
 docker pull python@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
 ```
 
-- Modelle çalıştırmak için giriş yapılmış [Claude Code](https://claude.com/claude-code) komutu (`claude`). Model çağrıları kullanım hakkından ya da bakiyenden düşer.
+- To run with a model: the [Claude Code](https://claude.com/claude-code) command (`claude`), signed in. Model calls count against your usage or balance.
 
-## Model çağırmadan dene
+## Try it without calling a model
 
 ```
-python kanitla.py                  # 25 kod çiftindeki açıkları doğrular
-python denetle.py                  # elle yazılmış 6 tarif
-python yeniden_dene.py platform    # kayıtlı tarifler: platform, cift, gelistirme
-python -m unittest                 # testler
+python kanitla.py                  # verifies the flaws in the 25 code pairs
+python denetle.py                  # 6 hand-written recipes
+python yeniden_dene.py platform    # saved recipes: platform, cift, gelistirme
+python -m unittest                 # tests
 ```
 
-## Kendi raporunu dene
+## Test your own report
 
 ```
 python denetle_rapor.py gercek
 ```
 
-İlk çalıştırma boş bir kalıp oluşturur. `rapor.md` ve `baglam.md` dosyalarını doldur, ilgili kodu `gercek/kod/` içine koy ve komutu yeniden çalıştır. Bu ön kontrol modele hiçbir şey göndermez; şifre, anahtar ve desteklenmeyen paket arar, ama hepsini yakalayamaz.
+The first run creates an empty template in `gercek/`. Replace all of the placeholder text:
 
-Denemek için (kodu modele gönderir ve harcama yapar):
+- `rapor.md`: one claim from the report. Who can do what, and why?
+- `baglam.md`: 2-4 sentences on what the app is, who calls the code, which inputs an attacker controls, and the rule that must hold.
+- `kod/`: the relevant source files, in one language.
+
+Then run the command again. This pre-check sends nothing to the model. It looks for passwords, keys and unsupported packages, but it cannot catch everything.
+
+To run the test (this sends the code to the model and costs money):
 
 ```
 python denetle_rapor.py gercek --calistir --sinir 1.00
 ```
 
-JavaScript için ayrıca `--guvenilir` gerekir. `gercek` ile başlayan klasörler `.gitignore` içindedir.
+`--calistir` means "run". `--sinir` is a spending limit in US dollars: no new model call starts once it is reached, so the last call can go slightly over. JavaScript also needs `--guvenilir`, which confirms that you trust the code. Folders whose names start with `gercek` are ignored by Git.
 
-Şimdilik desteklenmeyenler: Flask ve Express gibi ek paketler, `import/export` kullanan JavaScript, gerçek veritabanı sunucuları.
+Not supported yet: extra packages such as Flask and Express, JavaScript that uses `import/export`, and real database servers.
 
-## Lisans
+## License
 
-[MIT](LICENSE). mistune bu depoda yer almaz; `ornek_rapor/indir.py` onu PyPI'dan indirir ve kendi BSD lisansına tabidir.
+[MIT](LICENSE). mistune is not included in this repository; `ornek_rapor/indir.py` downloads it from PyPI, and it is covered by its own BSD license.
