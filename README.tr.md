@@ -28,7 +28,7 @@ Ayrıntılar (İngilizce): [DESIGN.md](DESIGN.md)
 | O 44 karardan kanıtı boş olan | 2 |
 | Gerçek açık: mistune, CVE-2017-16876 | Açıklı sürümde kanıtlandı, düzeltilmişte çürütüldü |
 
-Yeni sürüm, geliştirirken görülmemiş bir örnek grubuyla ölçülmedi. Proje bu ölçümlerden sonra Türkçeden İngilizceye çevrildi; kayıtlı tarifler aynı kararları veriyor, ama model İngilizce biçimle henüz yeni bir tarif yazmadı. 15 denemede sıfır hata, gerçek oranın %20'ye kadar olabileceği anlamına gelir. Tamamı (İngilizce): [results/final-measurement.md](results/final-measurement.md)
+Yeni sürüm, geliştirirken görülmemiş bir örnek grubuyla ölçülmedi. Proje bu ölçümlerden sonra Türkçeden İngilizceye çevrildi; kayıtlı tarifler aynı kararları veriyor, İngilizce biçimle, bilinen 6 iddiada yapılan küçük model denemesi de 5 doğru, 1 belirsiz, 0 yanlış verdi. 15 denemede sıfır hata, gerçek oranın %20'ye kadar olabileceği anlamına gelir. Tamamı (İngilizce): [results/final-measurement.md](results/final-measurement.md)
 
 Örneklerin, denetçinin ve belgelerin neredeyse tamamını bir insanın yönlendirmesiyle Claude yazdı; aynı kör noktaları paylaşıyor olabilirler.
 

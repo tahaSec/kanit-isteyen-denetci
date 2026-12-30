@@ -147,7 +147,15 @@ After the fixes the saved recipes were replayed without a model: pairs 57/60, de
 
 ### Translation to English
 
-The project was first written in Turkish. The code, file names, messages, recipe format and saved records were then translated. The replays give the same numbers as before (57/60, 68/68, 14/15, 0 wrong). **The model has not yet written a recipe with the English field names;** all model results in this repository come from the Turkish version of the format. The original names are in the Git history.
+The project was first written in Turkish. The code, file names, messages, recipe format and saved records were then translated. The replays give the same numbers as before (57/60, 68/68, 14/15, 0 wrong). All model results before this point come from the Turkish version of the format. The original names are in the Git history.
+
+### First model trial with the English format
+
+- p05, m03, m04; 6 claims, recipes written by Sonnet 5.6: 5 correct, 0 wrong, 1 undecided (m04 vulnerable). These are known development pairs, so this shows that the format works, not how accurate the checker is.
+- m04 vulnerable had to be asked twice. The first time the model did not answer within 240 seconds. The second time its attack path climbed one folder too far and hit the permission boundary, so the verdict was "undecided". It was not tried a third time.
+- Recorded cost: $0.71 (list price). The call that timed out is not included; its cost is unknown.
+- The 5 correct recipes were replayed on both variants without a model: 10/10 correct. All three "refuted" recipes saw the flaw in the real vulnerable code.
+- The timeout message contained the full command, including the user's folder name, and was written to the record. It now only says that there was no answer.
 
 ## How it was measured
 

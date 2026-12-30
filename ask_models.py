@@ -108,7 +108,9 @@ def ask(job: dict) -> dict:
             raise ValueError(f"not JSON (exit code {r.returncode}): {(r.stderr or r.stdout)[:300]}")
         record |= {"raw": {k: raw[k] for k in ("result", "structured_output", "is_error", "total_cost_usd") if k in raw}, "cost": raw.get("total_cost_usd")}
         record["answer"] = parse_answer(raw)
-    except (ValueError, subprocess.TimeoutExpired) as e:
+    except subprocess.TimeoutExpired as e:
+        record["error"] = f"no answer within {e.timeout} seconds"  # not str(e): it holds the user's folder
+    except ValueError as e:
         record["error"] = str(e)[:400]
     record["seconds"] = round(time.time() - started, 1)
     return record

@@ -1,7 +1,9 @@
 import copy
+import subprocess
 import unittest
+from unittest import mock
 
-from checker.recipe_writer import RECIPE_SCHEMA, ModelError, check_claim
+from checker.recipe_writer import RECIPE_SCHEMA, ModelError, ask, check_claim
 from test_checker import CONTEXT, CODE, RECIPE
 
 
@@ -17,6 +19,12 @@ class RecipeWriter(unittest.TestCase):
                 raise c
             return copy.deepcopy(c), 0.5
         return check_claim(CODE, CONTEXT, "claim text", trusted=True, ask=fake)
+
+    def test_timeout_message_hides_the_command(self):
+        slow = subprocess.TimeoutExpired(["C:\\Users\\someone\\claude.CMD"], 240)
+        with mock.patch("checker.recipe_writer.subprocess.run", side_effect=slow), self.assertRaises(ModelError) as c:
+            ask("x", RECIPE_SCHEMA)
+        self.assertEqual(str(c.exception), "no answer within 240 seconds")
 
     def test_failed_attack_is_not_rewritten(self):
         s = self.run_with([RECIPE])

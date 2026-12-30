@@ -57,7 +57,9 @@ def ask(job: dict) -> dict:
             k["error"] = str(raw.get("result"))[:300]
         else:
             k["text"] = raw["result"]
-    except (ValueError, subprocess.TimeoutExpired) as e:
+    except subprocess.TimeoutExpired as e:
+        k["error"] = f"no answer within {e.timeout} seconds"  # not str(e): it holds the user's folder
+    except ValueError as e:
         k["error"] = str(e)[:300]
     return k
 

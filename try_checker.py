@@ -46,7 +46,7 @@ def main():
                 "seconds": round(time.time() - b, 1), **s}
 
     correct = skipped = 0
-    with ThreadPoolExecutor(4) as pool, RECORDS.open("a", encoding="utf-8") as file:
+    with ThreadPoolExecutor(4) as pool, RECORDS.open("a", encoding="utf-8", newline="\n") as file:
         for f in as_completed([pool.submit(run_one, i) for i in jobs]):
             r = f.result()
             if r is None:

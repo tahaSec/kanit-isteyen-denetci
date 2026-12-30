@@ -81,7 +81,10 @@ def ask(prompt: str, schema: dict) -> tuple[dict, float]:
         with tempfile.TemporaryDirectory() as empty:
             r = subprocess.run(command, input=prompt, cwd=empty, capture_output=True, text=True, encoding="utf-8", timeout=240)
         raw = json.loads(r.stdout)
-    except (ValueError, subprocess.TimeoutExpired) as e:
+    except subprocess.TimeoutExpired:
+        # The exception text holds the full command, including the user's folder; it must not reach the records.
+        raise ModelError("no answer within 240 seconds") from None
+    except ValueError as e:
         raise ModelError(str(e)[:300])
     if raw.get("is_error") or not isinstance(raw.get("structured_output"), dict):
         raise ModelError(str(raw.get("result"))[:300])

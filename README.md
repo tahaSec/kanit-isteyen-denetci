@@ -30,7 +30,7 @@ Details: [DESIGN.md](DESIGN.md)
 | Of those 44, correct verdicts with hollow evidence | 2 |
 | Real vulnerability: mistune, CVE-2017-16876 | Proven on the vulnerable version, refuted on the fixed one |
 
-The current version has not been measured on samples it had not seen during development. The project was translated from Turkish after these measurements, including the field names in the recipes. Replaying the saved recipes gives the same verdicts, but the model has not yet written a new recipe in the English format. Zero errors in 15 trials still allows a true error rate of up to about 20%. Full results: [results/final-measurement.md](results/final-measurement.md)
+The current version has not been measured on samples it had not seen during development. The project was translated from Turkish after these measurements, including the field names in the recipes. Replaying the saved recipes gives the same verdicts, and in a small trial with the English format on 6 known claims the model got 5 correct, 1 undecided and 0 wrong. Zero errors in 15 trials still allows a true error rate of up to about 20%. Full results: [results/final-measurement.md](results/final-measurement.md)
 
 Claude wrote almost all of the samples, the checker and the documentation, directed by a human. They may share the same blind spots.
 
