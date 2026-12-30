@@ -1,4 +1,4 @@
-# Kanıt isteyen denetçi
+# prove-the-vuln (Kanıt isteyen denetçi)
 
 Yapay zekâ "bu kodda güvenlik açığı var" dediğinde ona inanmak yerine saldırıyı gerçekten deneyen küçük bir araç. Kararı **kanıtlandı**, **çürütüldü** ya da **belirsiz** olur.
 
